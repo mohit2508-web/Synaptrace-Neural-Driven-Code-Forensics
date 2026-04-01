@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: synaptrace-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: synaptrace_secret
+      MONGO_INITDB_DATABASE: synaptrace
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
+    networks:
+      - synaptrace-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: synaptrace-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - synaptrace-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: ../docker/Dockerfile.ai
+    container_name: synaptrace-ai
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MONGODB_URI=mongodb://admin:synaptrace_secret@mongodb:27017/synaptrace?authSource=admin
+    ports:
+      - "8001:8001"
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - ./ai-service:/app
+    networks:
+      - synaptrace-network
+
+  server:
+    build:
+      context: ./server
+      dockerfile: ../docker/Dockerfile.server
+    container_name: synaptrace-server
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - MONGODB_URI=mongodb://admin:synaptrace_secret@mongodb:27017/synaptrace?authSource=admin
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=synaptrace_jwt_secret_key_2024
+      - AI_SERVICE_URL=http://ai-service:8001
+      - CLIENT_URL=http://localhost:5173
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongodb
+      - redis
+      - ai-service
+    networks:
+      - synaptrace-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: ../docker/Dockerfile.client
+    container_name: synaptrace-client
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:3001/api
+      - VITE_WS_URL=http://localhost:3001
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+    networks:
+      - synaptrace-network
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks:
+  synaptrace-network:
+    driver: bridge
