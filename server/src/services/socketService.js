@@ -1,5 +1,6 @@
-import { Server } from 'socket.io';
+import jwt from 'jsonwebtoken';
 import logger from '../utils/logger.js';
+import { getJwtSecret } from '../config/jwt.js';
 
 const connectedUsers = new Map();
 
@@ -9,8 +10,7 @@ export const setupSocket = (io) => {
 
     socket.on('authenticate', (token) => {
       try {
-        const jwt = require('jsonwebtoken');
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, getJwtSecret());
         connectedUsers.set(socket.id, decoded.userId);
         socket.userId = decoded.userId;
         logger.info(`User ${decoded.userId} authenticated via socket`);

@@ -1,4 +1,4 @@
-import { getSupabase } from '../config/database.js';
+import { createMockId, getMockStorage, getSupabase, hasSupabase } from '../config/database.js';
 import bcrypt from 'bcryptjs';
 
 class User {
@@ -6,7 +6,7 @@ class User {
     const supabase = getSupabase();
     const hashedPassword = await bcrypt.hash(password, 12);
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('users')
         .insert({ email, password: hashedPassword, name })
@@ -17,22 +17,26 @@ class User {
       return data;
     }
     
-    const id = Date.now().toString();
-    return {
-      id,
+    const mockStorage = getMockStorage();
+    const user = {
+      id: createMockId('user'),
       email,
+      password: hashedPassword,
       name,
       role: 'user',
       isActive: true,
-      created_at: new Date(),
-      updated_at: new Date(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
+
+    mockStorage.users.set(user.id, user);
+    return user;
   }
 
   static async findOne({ email }) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('users')
         .select('*')
@@ -43,13 +47,14 @@ class User {
       return data;
     }
     
-    return null;
+    const mockStorage = getMockStorage();
+    return Array.from(mockStorage.users.values()).find((user) => user.email === email) || null;
   }
 
   static async findById(id) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('users')
         .select('*')
@@ -60,7 +65,8 @@ class User {
       return data;
     }
     
-    return null;
+    const mockStorage = getMockStorage();
+    return mockStorage.users.get(id) || null;
   }
 
   static async comparePassword(user, candidatePassword) {

@@ -2,6 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 import logger from '../utils/logger.js';
 
 let supabase = null;
+let mockIdCounter = 1;
+
+const mockStorage = {
+  users: new Map(),
+  analyses: new Map()
+};
 
 export const initSupabase = () => {
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -28,6 +34,9 @@ export const initSupabase = () => {
 };
 
 export const getSupabase = () => supabase;
+export const hasSupabase = () => Boolean(supabase?.from);
+export const getMockStorage = () => mockStorage;
+export const createMockId = (prefix) => `${prefix}_${Date.now()}_${mockIdCounter++}`;
 
 const connectDB = async () => {
   const client = initSupabase();

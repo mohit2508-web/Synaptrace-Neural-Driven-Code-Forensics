@@ -10,6 +10,7 @@ import {
   Sparkles,
   Zap
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 const features = [
   {
@@ -59,6 +60,10 @@ const workflow = [
 const languages = ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++']
 
 export default function Landing() {
+  const { isAuthenticated } = useAuth()
+  const secondaryCta = isAuthenticated ? '/dashboard' : '/login'
+  const secondaryLabel = isAuthenticated ? 'Open analyzer' : 'Sign in'
+
   return (
     <div className="relative overflow-hidden">
       <div className="ambient-orb left-[-10rem] top-20 h-80 w-80 bg-neural-purple/20 animate-drift" />
@@ -110,8 +115,8 @@ export default function Landing() {
                 Start analyzing
                 <ArrowRight className="h-5 w-5" />
               </Link>
-              <Link to="/dashboard" className="btn-secondary px-8 py-4 text-base">
-                Explore the demo
+              <Link to={secondaryCta} className="btn-secondary px-8 py-4 text-base">
+                {secondaryLabel}
               </Link>
             </div>
 
@@ -290,8 +295,8 @@ export default function Landing() {
                 Create account
                 <ArrowRight className="h-5 w-5" />
               </Link>
-              <Link to="/dashboard" className="btn-secondary px-8 py-4 text-base">
-                Open analyzer
+              <Link to={secondaryCta} className="btn-secondary px-8 py-4 text-base">
+                {secondaryLabel}
               </Link>
             </div>
           </div>

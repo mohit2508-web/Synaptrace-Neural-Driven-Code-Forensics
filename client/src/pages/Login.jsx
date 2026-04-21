@@ -144,8 +144,8 @@ export default function Login() {
                 Create an account
               </Link>
             </p>
-            <Link to="/dashboard" className="text-slate-500 transition-colors hover:text-slate-300">
-              Demo mode
+            <Link to="/" className="text-slate-500 transition-colors hover:text-slate-300">
+              Back home
             </Link>
           </div>
         </div>

@@ -1,10 +1,10 @@
-import { getSupabase } from '../config/database.js';
+import { createMockId, getMockStorage, getSupabase, hasSupabase } from '../config/database.js';
 
 class Analysis {
   static async create({ userId, code, language, fileName }) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('analyses')
         .insert({
@@ -22,9 +22,9 @@ class Analysis {
       return data;
     }
     
-    const id = Date.now().toString();
-    return {
-      id,
+    const mockStorage = getMockStorage();
+    const analysis = {
+      id: createMockId('analysis'),
       user_id: userId,
       code,
       language,
@@ -33,15 +33,19 @@ class Analysis {
       progress: 0,
       result: null,
       error: null,
-      created_at: new Date(),
-      updated_at: new Date(),
+      processing_time: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
+
+    mockStorage.analyses.set(analysis.id, analysis);
+    return analysis;
   }
 
   static async findById(id) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('analyses')
         .select('*')
@@ -52,13 +56,14 @@ class Analysis {
       return data;
     }
     
-    return null;
+    const mockStorage = getMockStorage();
+    return mockStorage.analyses.get(id) || null;
   }
 
   static async findByUserId(userId, limit = 50) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const { data, error } = await supabase
         .from('analyses')
         .select('*')
@@ -70,13 +75,17 @@ class Analysis {
       return data || [];
     }
     
-    return [];
+    const mockStorage = getMockStorage();
+    return Array.from(mockStorage.analyses.values())
+      .filter((analysis) => analysis.user_id === userId)
+      .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
+      .slice(0, limit);
   }
 
   static async updateStatus(id, status, progress = null, result = null, error = null, processingTime = null) {
     const supabase = getSupabase();
     
-    if (supabase.from) {
+    if (hasSupabase()) {
       const updates = { status };
       if (progress !== null) updates.progress = progress;
       if (result !== null) updates.result = result;
@@ -95,7 +104,22 @@ class Analysis {
       return data;
     }
     
-    return { id, status, progress, result, error };
+    const mockStorage = getMockStorage();
+    const analysis = mockStorage.analyses.get(id);
+
+    if (!analysis) {
+      return null;
+    }
+
+    analysis.status = status;
+    if (progress !== null) analysis.progress = progress;
+    if (result !== null) analysis.result = result;
+    if (error !== null) analysis.error = error;
+    if (processingTime !== null) analysis.processing_time = processingTime;
+    analysis.updated_at = new Date().toISOString();
+
+    mockStorage.analyses.set(id, analysis);
+    return analysis;
   }
 }
 
