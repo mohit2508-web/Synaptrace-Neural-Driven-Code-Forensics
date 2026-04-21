@@ -20,9 +20,12 @@ function App() {
             position="top-right"
             toastOptions={{
               style: {
-                background: '#1f2937',
-                color: '#f9fafb',
-                border: '1px solid #374151'
+                background: 'rgba(15, 23, 42, 0.92)',
+                color: '#f8fafc',
+                border: '1px solid rgba(148, 163, 184, 0.18)',
+                borderRadius: '18px',
+                backdropFilter: 'blur(16px)',
+                boxShadow: '0 18px 48px rgba(2, 6, 23, 0.35)'
               }
             }}
           />

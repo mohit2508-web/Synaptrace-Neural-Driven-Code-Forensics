@@ -1,257 +1,310 @@
 import { Link } from 'react-router-dom'
-import { Brain, Shield, Zap, Code, ArrowRight, CheckCircle, GitBranch, Activity } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  Brain,
+  CheckCircle,
+  Code,
+  GitBranch,
+  Shield,
+  Sparkles,
+  Zap
+} from 'lucide-react'
+
+const features = [
+  {
+    icon: Code,
+    title: 'AST fingerprinting',
+    description: 'Map control flow, node depth, and structural repetition to catch generated patterns.',
+    accent: 'text-neural-purple',
+    glow: 'from-neural-purple/20 to-transparent'
+  },
+  {
+    icon: Activity,
+    title: 'Stylometry signals',
+    description: 'Compare naming rhythm, comment density, and nesting style for authorship clues.',
+    accent: 'text-neural-blue',
+    glow: 'from-neural-blue/20 to-transparent'
+  },
+  {
+    icon: Zap,
+    title: 'Perplexity scoring',
+    description: 'Measure token smoothness and predictability that often reveal machine generation.',
+    accent: 'text-neural-cyan',
+    glow: 'from-neural-cyan/20 to-transparent'
+  },
+  {
+    icon: Shield,
+    title: 'Behavioral context',
+    description: 'Blend input timing and forensic metadata into one final confidence score.',
+    accent: 'text-neural-pink',
+    glow: 'from-neural-pink/20 to-transparent'
+  }
+]
+
+const stats = [
+  { value: '95%', label: 'Detection accuracy' },
+  { value: '10K+', label: 'Code submissions analyzed' },
+  { value: '4', label: 'Independent analysis layers' },
+  { value: '<2s', label: 'Average verdict turnaround' }
+]
+
+const workflow = [
+  { step: '01', title: 'Paste or upload code', description: 'Drop in a snippet from your repo, pull request, or assignment.' },
+  { step: '02', title: 'Run the engine', description: 'Synaptrace scores structure, style, perplexity, and behavior in parallel.' },
+  { step: '03', title: 'Inspect the signal mix', description: 'See whether the code leans human, AI, or a mixed drafting pattern.' },
+  { step: '04', title: 'Share the report', description: 'Use the verdict and recommendations to guide review or compliance work.' }
+]
+
+const languages = ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++']
 
 export default function Landing() {
-  const features = [
-    {
-      icon: Code,
-      title: 'AST Analysis',
-      description: 'Deep structural pattern detection using abstract syntax tree analysis',
-      color: 'text-neural-purple'
-    },
-    {
-      icon: Activity,
-      title: 'Stylometry',
-      description: 'Identify author signatures through naming conventions and code style',
-      color: 'text-neural-blue'
-    },
-    {
-      icon: Zap,
-      title: 'Perplexity Engine',
-      description: 'Token-level perplexity calculation for detecting generation patterns',
-      color: 'text-neural-cyan'
-    },
-    {
-      icon: Shield,
-      title: 'Behavioral Analysis',
-      description: 'Input method detection and timing pattern analysis',
-      color: 'text-neural-pink'
-    }
-  ]
-
-  const stats = [
-    { value: '95%', label: 'Detection Accuracy' },
-    { value: '10K+', label: 'Code Analyzed' },
-    { value: '4', label: 'Analysis Layers' },
-    { value: '<2s', label: 'Avg Response Time' }
-  ]
-
   return (
-    <div className="min-h-screen bg-gray-950">
-      <nav className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Brain className="w-8 h-8 text-neural-purple" />
-                <div className="absolute inset-0 bg-neural-purple/30 rounded-full animate-pulse-ring" />
-              </div>
-              <span className="text-xl font-bold neural-gradient bg-clip-text text-transparent">
-                Synaptrace
-              </span>
+    <div className="relative overflow-hidden">
+      <div className="ambient-orb left-[-10rem] top-20 h-80 w-80 bg-neural-purple/20 animate-drift" />
+      <div className="ambient-orb right-[-8rem] top-52 h-96 w-96 bg-neural-cyan/20 animate-drift" />
+
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/5 bg-slate-950/50 backdrop-blur-xl">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="relative">
+              <Brain className="h-9 w-9 text-neural-purple" />
+              <div className="absolute inset-0 rounded-full bg-neural-purple/30 animate-pulse-ring" />
             </div>
-            <div className="flex items-center gap-4">
-              <Link
-                to="/login"
-                className="px-4 py-2 text-gray-300 hover:text-white transition-colors"
-              >
-                Login
-              </Link>
-              <Link to="/register" className="btn-primary">
-                Get Started
-              </Link>
+            <div>
+              <p className="text-lg font-bold text-white">Synaptrace</p>
+              <p className="text-xs uppercase tracking-[0.32em] text-slate-500">Code Forensics</p>
             </div>
+          </Link>
+
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="btn-secondary px-4 py-2.5 text-sm">
+              Login
+            </Link>
+            <Link to="/register" className="btn-primary px-4 py-2.5 text-sm">
+              Get Started
+            </Link>
           </div>
         </div>
       </nav>
 
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-neural-purple/10 via-transparent to-transparent" />
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-neural-purple/20 rounded-full blur-[120px]" />
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-neural-purple/10 border border-neural-purple/30 rounded-full mb-8">
-            <GitBranch className="w-4 h-4 text-neural-purple" />
-            <span className="text-sm text-neural-purple">Neural-Driven Code Forensics</span>
-          </div>
+      <section className="relative pt-32">
+        <div className="mx-auto grid max-w-7xl gap-16 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+          <div className="max-w-3xl">
+            <div className="section-eyebrow mb-6">
+              <GitBranch className="h-4 w-4" />
+              Neural-driven code authenticity analysis
+            </div>
 
-          <h1 className="text-5xl md:text-7xl font-bold mb-6">
-            <span className="text-white">Detect </span>
-            <span className="neural-gradient bg-clip-text text-transparent">AI-Generated</span>
-            <br />
-            <span className="text-white">Code With Precision</span>
-          </h1>
+            <h1 className="section-heading text-5xl md:text-7xl">
+              Forensic confidence for code that feels a little too polished.
+            </h1>
 
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
-            Advanced multi-layer analysis engine that identifies whether code was written by humans 
-            or generated by AI, using AST patterns, stylometry, perplexity, and behavioral biometrics.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/register" className="btn-primary flex items-center gap-2 text-lg px-8 py-4">
-              Start Analyzing <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              to="/dashboard"
-              className="px-8 py-4 border border-gray-700 text-gray-300 rounded-lg hover:bg-gray-800 transition-all duration-200"
-            >
-              Try Demo
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 border-y border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-4xl font-bold neural-gradient bg-clip-text text-transparent mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-gray-400">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-white mb-4">Four-Layer Analysis Engine</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Our proprietary analysis system combines multiple detection methods for comprehensive code authorship analysis
+            <p className="section-copy mt-6 max-w-2xl">
+              Synaptrace turns structural, stylistic, and token-level evidence into a clean verdict,
+              so reviewers can spot AI-generated code faster and with more context.
             </p>
-          </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((feature, index) => {
-              const Icon = feature.icon
-              return (
-                <div
-                  key={index}
-                  className="card group hover:border-neural-purple/50 transition-all duration-300"
-                >
-                  <div className={`w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 ${feature.color}`}>
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
-                  <p className="text-gray-400 text-sm">{feature.description}</p>
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+              <Link to="/register" className="btn-primary px-8 py-4 text-base">
+                Start analyzing
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <Link to="/dashboard" className="btn-secondary px-8 py-4 text-base">
+                Explore the demo
+              </Link>
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              {['Instant verdicts', 'Review-friendly reports', 'Built for modern codebases'].map((item) => (
+                <div key={item} className="metric-pill">
+                  <CheckCircle className="h-3.5 w-3.5 text-neural-cyan" />
+                  {item}
                 </div>
-              )
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section className="py-24 bg-gray-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-white mb-6">
-                How It Works
-              </h2>
-              <div className="space-y-6">
+          <div className="spotlight-panel outline-grid">
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm uppercase tracking-[0.28em] text-slate-500">Live Analysis Preview</p>
+                  <h2 className="mt-2 text-2xl font-semibold text-white">Signal stack</h2>
+                </div>
+                <div className="rounded-full border border-red-400/20 bg-red-500/10 px-3 py-1 text-sm font-medium text-red-300">
+                  AI leaning
+                </div>
+              </div>
+
+              <div className="mt-8 rounded-[28px] border border-white/10 bg-slate-950/70 p-5">
+                <div className="flex items-center justify-between text-sm text-slate-400">
+                  <span>Composite confidence</span>
+                  <span>87%</span>
+                </div>
+                <div className="mt-4 h-4 overflow-hidden rounded-full bg-slate-900">
+                  <div className="h-full w-[87%] rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" />
+                </div>
+                <div className="mt-3 flex justify-between text-xs uppercase tracking-[0.22em] text-slate-500">
+                  <span>Human</span>
+                  <span>AI</span>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-4">
                 {[
-                  { step: '01', title: 'Submit Code', desc: 'Paste your code or upload a file in any supported language' },
-                  { step: '02', title: 'AI Analysis', desc: 'Four independent engines analyze different aspects of the code' },
-                  { step: '03', title: 'Score Generation', desc: 'Weighted scoring combines all signals into a final verdict' },
-                  { step: '04', title: 'Detailed Report', desc: 'Get comprehensive breakdown with actionable insights' }
-                ].map((item, index) => (
-                  <div key={index} className="flex gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-full neural-gradient flex items-center justify-center font-bold">
-                      {item.step}
+                  { label: 'AST patterns', value: 92, tone: 'from-neural-purple to-neural-blue' },
+                  { label: 'Stylometry', value: 78, tone: 'from-neural-blue to-sky-300' },
+                  { label: 'Perplexity', value: 89, tone: 'from-neural-cyan to-cyan-300' },
+                  { label: 'Behavior', value: 65, tone: 'from-neural-pink to-fuchsia-300' }
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <div className="mb-2 flex items-center justify-between text-sm">
+                      <span className="text-slate-300">{item.label}</span>
+                      <span className="font-semibold text-white">{item.value}%</span>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-white mb-1">{item.title}</h3>
-                      <p className="text-gray-400">{item.desc}</p>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-900">
+                      <div className={`h-full rounded-full bg-gradient-to-r ${item.tone}`} style={{ width: `${item.value}%` }} />
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="relative">
-              <div className="card p-8">
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-sm text-gray-400">Analysis Result</span>
-                  <span className="px-3 py-1 bg-neural-purple/20 text-neural-purple rounded-full text-sm font-medium">
-                    AI Generated
-                  </span>
-                </div>
-                <div className="text-6xl font-bold neural-gradient bg-clip-text text-transparent mb-6">
-                  87%
-                </div>
-                <div className="space-y-3">
-                  {[
-                    { label: 'AST Patterns', value: 92 },
-                    { label: 'Stylometry', value: 78 },
-                    { label: 'Perplexity', value: 89 },
-                    { label: 'Behavior', value: 65 }
-                  ].map((item, index) => (
-                    <div key={index}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-400">{item.label}</span>
-                        <span className="text-white">{item.value}%</span>
-                      </div>
-                      <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full neural-gradient rounded-full"
-                          style={{ width: `${item.value}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+
+              <div className="mt-6 flex items-center gap-3 rounded-2xl border border-emerald-400/10 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+                <Sparkles className="h-4 w-4" />
+                Report includes reasoning layers and reviewer guidance, not just a score.
               </div>
-              <div className="absolute -z-10 inset-0 bg-neural-purple/20 blur-[100px] rounded-full" />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">Supported Languages</h2>
-            <p className="text-gray-400">Comprehensive support for the most popular programming languages</p>
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="grid gap-4 md:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="stat-card">
+              <p className="text-3xl font-bold text-white">{stat.value}</p>
+              <p className="mt-2 text-sm text-slate-400">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+        <div className="mb-14 max-w-2xl">
+          <div className="section-eyebrow mb-5">
+            <Shield className="h-4 w-4" />
+            Detection layers
           </div>
-          <div className="flex flex-wrap justify-center gap-4">
-            {['JavaScript', 'TypeScript', 'Python', 'Java', 'C++'].map((lang) => (
-              <div
-                key={lang}
-                className="px-6 py-3 bg-gray-900 border border-gray-800 rounded-lg text-gray-300 hover:border-neural-purple/50 transition-colors"
-              >
-                {lang}
+          <h2 className="section-heading text-4xl">A system designed like an investigation, not a gimmick.</h2>
+          <p className="section-copy mt-5">
+            Each layer looks at a different kind of evidence, which makes the final result more useful than a single-model guess.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {features.map((feature) => {
+            const Icon = feature.icon
+
+            return (
+              <div key={feature.title} className="card group relative overflow-hidden">
+                <div className={`absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${feature.glow} opacity-80`} />
+                <div className="relative">
+                  <div className={`mb-5 inline-flex rounded-2xl border border-white/10 bg-white/5 p-3 ${feature.accent}`}>
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white">{feature.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-400">{feature.description}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="border-y border-white/5 bg-slate-950/30">
+        <div className="mx-auto grid max-w-7xl gap-16 px-4 py-24 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
+          <div>
+            <div className="section-eyebrow mb-5">
+              <Activity className="h-4 w-4" />
+              Workflow
+            </div>
+            <h2 className="section-heading text-4xl">From suspicious snippet to reviewer-ready report in minutes.</h2>
+            <p className="section-copy mt-5 max-w-xl">
+              The experience is tuned for educators, security teams, and maintainers who need something fast, visual, and defensible.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {workflow.map((item) => (
+              <div key={item.step} className="card flex gap-4 p-5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-neural-purple to-neural-blue text-sm font-bold text-white">
+                  {item.step}
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-slate-400">{item.description}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-24 border-t border-gray-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Ready to Analyze Your Code?</h2>
-          <p className="text-xl text-gray-400 mb-8">
-            Join thousands of developers using Synaptrace to verify code authenticity
-          </p>
-          <Link to="/register" className="btn-primary inline-flex items-center gap-2 text-lg px-8 py-4">
-            Get Started Free <ArrowRight className="w-5 h-5" />
-          </Link>
+      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+        <div className="card flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
+          <div>
+            <div className="section-eyebrow mb-5">
+              <Code className="h-4 w-4" />
+              Language coverage
+            </div>
+            <h2 className="text-3xl font-bold text-white">Bring in the languages your team actually reviews.</h2>
+            <p className="mt-4 max-w-2xl text-slate-400">
+              Synaptrace already supports the most common engineering workflows and makes it easy to compare results across submissions.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            {languages.map((language) => (
+              <div key={language} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200">
+                {language}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <footer className="py-12 border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <Brain className="w-6 h-6 text-neural-purple" />
-              <span className="font-bold text-white">Synaptrace</span>
+      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 lg:px-8">
+        <div className="spotlight-panel text-center">
+          <div className="relative z-10">
+            <div className="section-eyebrow mx-auto mb-6">
+              <Sparkles className="h-4 w-4" />
+              Ready when you are
             </div>
-            <p className="text-gray-500 text-sm">
-              Neural-Driven Code Forensics Platform
+            <h2 className="text-4xl font-bold text-white md:text-5xl">Make code review feel less like guesswork.</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300">
+              Start with the demo or create an account and begin running authenticity checks right away.
             </p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link to="/register" className="btn-primary px-8 py-4 text-base">
+                Create account
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <Link to="/dashboard" className="btn-secondary px-8 py-4 text-base">
+                Open analyzer
+              </Link>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-white/5 py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:px-6 md:flex-row lg:px-8">
+          <div className="flex items-center gap-3">
+            <Brain className="h-5 w-5 text-neural-purple" />
+            <span className="font-medium text-slate-300">Synaptrace</span>
+          </div>
+          <p>Neural-driven code forensics for modern review workflows.</p>
         </div>
       </footer>
     </div>

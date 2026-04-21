@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Code, ArrowRight, Loader } from 'lucide-react'
+import { ArrowRight, Clock, Code, Loader, Sparkles } from 'lucide-react'
 import { analyzeService } from '../services/api'
 
 export default function History() {
@@ -27,37 +27,82 @@ export default function History() {
   }
 
   const getScoreColor = (score) => {
-    if (score === null) return 'text-gray-500'
-    if (score < 30) return 'text-green-500'
-    if (score < 70) return 'text-amber-500'
-    return 'text-red-500'
+    if (score === null) return 'text-slate-500'
+    if (score < 30) return 'text-emerald-300'
+    if (score < 70) return 'text-amber-300'
+    return 'text-rose-300'
+  }
+
+  const getTone = (score) => {
+    if (score === null) return 'border-white/10 bg-white/5'
+    if (score < 30) return 'border-emerald-400/20 bg-emerald-500/10'
+    if (score < 70) return 'border-amber-400/20 bg-amber-500/10'
+    return 'border-rose-400/20 bg-rose-500/10'
   }
 
   const getLabel = (score) => {
     if (score === null) return 'Processing'
-    if (score < 30) return 'Human Written'
+    if (score < 30) return 'Human written'
     if (score < 70) return 'Hybrid'
-    return 'AI Generated'
+    return 'AI generated'
   }
 
+  const completedAnalyses = analyses.filter((analysis) => analysis.status === 'completed')
+  const averageScore = completedAnalyses.length
+    ? Math.round(
+        completedAnalyses.reduce((total, analysis) => total + (analysis.result?.score || 0), 0) /
+          completedAnalyses.length
+      )
+    : 0
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-white">Analysis History</h1>
-        <p className="text-gray-400 mt-1">View your past code analysis results</p>
-      </div>
+    <div className="space-y-8">
+      <section className="spotlight-panel">
+        <div className="relative z-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <div className="section-eyebrow mb-5">
+              <Sparkles className="h-4 w-4" />
+              Analysis archive
+            </div>
+            <h1 className="text-4xl font-bold text-white md:text-5xl">Track how each submission scored over time.</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+              Review past verdicts, monitor processing status, and reopen detailed reports whenever you need more context.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="stat-card">
+              <p className="text-sm text-slate-400">Total analyses</p>
+              <p className="mt-2 text-3xl font-semibold text-white">{pagination?.total || analyses.length}</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-sm text-slate-400">Completed</p>
+              <p className="mt-2 text-3xl font-semibold text-white">{completedAnalyses.length}</p>
+            </div>
+            <div className="stat-card">
+              <p className="text-sm text-slate-400">Average AI score</p>
+              <p className="mt-2 text-3xl font-semibold text-white">{averageScore}%</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader className="w-8 h-8 text-neural-purple animate-spin" />
+        <div className="card flex h-72 items-center justify-center">
+          <Loader className="h-8 w-8 animate-spin text-neural-purple" />
         </div>
       ) : analyses.length === 0 ? (
-        <div className="card text-center py-16">
-          <Code className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-300 mb-2">No analyses yet</h3>
-          <p className="text-gray-500 mb-6">Start by analyzing your first code snippet</p>
-          <Link to="/dashboard" className="btn-primary inline-flex items-center gap-2">
-            Go to Analyzer <ArrowRight className="w-4 h-4" />
+        <div className="card py-16 text-center">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5">
+            <Code className="h-10 w-10 text-slate-600" />
+          </div>
+          <h2 className="mt-6 text-2xl font-semibold text-white">No analyses yet</h2>
+          <p className="mx-auto mt-3 max-w-md text-slate-400">
+            Your history will appear here after the first authenticity check runs.
+          </p>
+          <Link to="/dashboard" className="btn-primary mt-8">
+            Go to analyzer
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       ) : (
@@ -67,77 +112,82 @@ export default function History() {
               <Link
                 key={analysis.id}
                 to={`/results/${analysis.id}`}
-                className="card flex items-center justify-between hover:border-neural-purple/50 transition-all duration-200 group"
+                className="card group flex flex-col gap-5 p-5 transition-all duration-300 hover:border-neural-blue/20 hover:bg-slate-900/90 lg:flex-row lg:items-center lg:justify-between"
               >
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold ${
-                    analysis.status === 'completed' 
-                      ? 'bg-gray-800 text-white' 
-                      : analysis.status === 'failed'
-                      ? 'bg-red-500/20 text-red-500'
-                      : 'bg-neural-purple/20 text-neural-purple'
-                  }`}>
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border text-base font-semibold ${getTone(
+                      analysis.result?.score ?? null
+                    )}`}
+                  >
                     {analysis.status === 'processing' ? (
-                      <Loader className="w-6 h-6 animate-spin" />
+                      <Loader className="h-6 w-6 animate-spin text-neural-purple" />
                     ) : analysis.status === 'failed' ? (
                       '!'
                     ) : (
                       Math.round(analysis.result?.score || 0)
                     )}
                   </div>
+
                   <div>
-                    <div className="flex items-center gap-3">
-                      <h3 className="font-semibold text-white group-hover:text-neural-purple transition-colors">
-                        {analysis.fileName || 'Untitled'}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="text-lg font-semibold text-white transition-colors group-hover:text-neural-cyan">
+                        {analysis.fileName || 'Untitled snippet'}
                       </h3>
-                      <span className="px-2 py-0.5 bg-gray-800 rounded text-xs text-gray-400">
+                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.2em] text-slate-400">
                         {analysis.language.toUpperCase()}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 mt-1 text-sm text-gray-400">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
+
+                    <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-slate-400">
+                      <span className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
                         {new Date(analysis.createdAt).toLocaleDateString()}
                       </span>
-                      {analysis.processingTime && (
-                        <span>{analysis.processingTime}ms</span>
-                      )}
+                      {analysis.processingTime && <span>{analysis.processingTime}ms</span>}
+                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-slate-500">
+                        {analysis.status}
+                      </span>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  {analysis.status === 'completed' && (
-                    <div className="text-right">
-                      <p className={`font-semibold ${getScoreColor(analysis.result?.score)}`}>
+
+                <div className="flex items-center justify-between gap-4 lg:justify-end">
+                  {analysis.status === 'completed' ? (
+                    <div className="text-left lg:text-right">
+                      <p className={`text-base font-semibold ${getScoreColor(analysis.result?.score)}`}>
                         {getLabel(analysis.result?.score)}
                       </p>
-                      <p className="text-sm text-gray-500">
-                        {analysis.result?.score?.toFixed(0)}% AI
+                      <p className="mt-1 text-sm text-slate-500">
+                        {analysis.result?.score?.toFixed(0)}% AI confidence
                       </p>
                     </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">Open to inspect progress</p>
                   )}
-                  <ArrowRight className="w-5 h-5 text-gray-600 group-hover:text-neural-purple transition-colors" />
+
+                  <ArrowRight className="h-5 w-5 text-slate-600 transition-colors group-hover:text-neural-cyan" />
                 </div>
               </Link>
             ))}
           </div>
 
           {pagination && pagination.pages > 1 && (
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button
-                onClick={() => setPage(p => Math.max(1, p - 1))}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={page === 1}
-                className="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
+                className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Previous
               </button>
-              <span className="px-4 py-2 text-gray-400">
+              <span className="text-sm text-slate-400">
                 Page {page} of {pagination.pages}
               </span>
               <button
-                onClick={() => setPage(p => Math.min(pagination.pages, p + 1))}
+                onClick={() => setPage((current) => Math.min(pagination.pages, current + 1))}
                 disabled={page === pagination.pages}
-                className="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
+                className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
               </button>

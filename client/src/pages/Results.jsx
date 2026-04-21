@@ -1,11 +1,26 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Brain, Activity, Code, Clock, Loader } from 'lucide-react'
+import {
+  Activity,
+  ArrowLeft,
+  Brain,
+  Clock,
+  Code,
+  Loader,
+  Sparkles
+} from 'lucide-react'
 import { analyzeService } from '../services/api'
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, RadialLinearScale } from 'chart.js'
 import { Doughnut } from 'react-chartjs-2'
 
 ChartJS.register(ArcElement, Tooltip, Legend, RadialLinearScale)
+
+const BREAKDOWN_ITEMS = [
+  { key: 'ast', name: 'AST analysis', icon: Code, color: 'text-neural-purple', bar: 'bg-neural-purple' },
+  { key: 'stylometry', name: 'Stylometry', icon: Activity, color: 'text-neural-blue', bar: 'bg-neural-blue' },
+  { key: 'perplexity', name: 'Perplexity', icon: Brain, color: 'text-neural-cyan', bar: 'bg-neural-cyan' },
+  { key: 'behavior', name: 'Behavior', icon: Clock, color: 'text-neural-pink', bar: 'bg-neural-pink' }
+]
 
 export default function Results() {
   const { id } = useParams()
@@ -29,64 +44,68 @@ export default function Results() {
     }
   }
 
+  const getVerdict = (score) => {
+    if (score < 40) {
+      return {
+        title: 'Human-leaning code signature',
+        copy: 'The structural and stylistic signals lean closer to typical human-authored code.',
+        tone: 'border-emerald-400/20 bg-emerald-500/10 text-emerald-200'
+      }
+    }
+
+    if (score >= 70) {
+      return {
+        title: 'AI-leaning code signature',
+        copy: 'Multiple layers align with generated-code behavior strongly enough to raise confidence.',
+        tone: 'border-rose-400/20 bg-rose-500/10 text-rose-200'
+      }
+    }
+
+    return {
+      title: 'Mixed authorship signal',
+      copy: 'The result suggests blended patterns that may come from heavy assistance or iterative editing.',
+      tone: 'border-amber-400/20 bg-amber-500/10 text-amber-200'
+    }
+  }
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <Loader className="w-8 h-8 text-neural-purple animate-spin" />
+      <div className="card flex h-96 items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-neural-purple" />
       </div>
     )
   }
 
-  if (!result) {
+  if (!result || !analysis) {
     return (
-      <div className="text-center py-20">
-        <p className="text-gray-400">Result not found</p>
-        <Link to="/dashboard" className="text-neural-purple hover:underline mt-2 inline-block">
-          Go back to dashboard
+      <div className="card py-20 text-center">
+        <p className="text-slate-400">Result not found.</p>
+        <Link to="/dashboard" className="mt-3 inline-block text-neural-cyan hover:text-cyan-300">
+          Go back to analyzer
         </Link>
       </div>
     )
   }
 
-  const getScoreColor = (score) => {
-    if (score < 30) return '#22c55e'
-    if (score < 70) return '#f59e0b'
-    return '#ef4444'
-  }
-
-  const getLabelColor = (label) => {
-    if (label.includes('Human')) return 'text-green-500'
-    if (label.includes('AI') || label.includes('Definitively')) return 'text-red-500'
-    return 'text-amber-500'
-  }
-
-  const getVerdict = (score, label) => {
-    if (score < 40) {
-      return { text: 'VERDICT: This code appears to be HUMAN-WRITTEN', color: 'text-green-500', bgColor: 'bg-green-500/10', borderColor: 'border-green-500/50' }
-    } else if (score >= 70) {
-      return { text: 'VERDICT: This code appears to be AI-GENERATED', color: 'text-red-500', bgColor: 'bg-red-500/10', borderColor: 'border-red-500/50' }
-    } else {
-      return { text: 'VERDICT: This code shows MIXED characteristics', color: 'text-amber-500', bgColor: 'bg-amber-500/10', borderColor: 'border-amber-500/50' }
-    }
-  }
+  const verdict = getVerdict(result.score)
+  const breakdownEntries = BREAKDOWN_ITEMS.map((item) => ({
+    ...item,
+    value: result.breakdown?.[item.key] || 0
+  }))
 
   const chartData = {
-    labels: ['AST', 'Stylometry', 'Perplexity', 'Behavior'],
+    labels: breakdownEntries.map((item) => item.name),
     datasets: [
       {
-        data: [
-          result.breakdown.ast,
-          result.breakdown.stylometry,
-          result.breakdown.perplexity,
-          result.breakdown.behavior
-        ],
+        data: breakdownEntries.map((item) => item.value),
         backgroundColor: [
-          'rgba(139, 92, 246, 0.8)',
-          'rgba(59, 130, 246, 0.8)',
-          'rgba(6, 182, 212, 0.8)',
-          'rgba(236, 72, 153, 0.8)'
+          'rgba(139, 92, 246, 0.82)',
+          'rgba(59, 130, 246, 0.82)',
+          'rgba(34, 211, 238, 0.82)',
+          'rgba(236, 72, 153, 0.82)'
         ],
-        borderWidth: 0
+        borderColor: 'rgba(15, 23, 42, 0.9)',
+        borderWidth: 4
       }
     ]
   }
@@ -98,226 +117,261 @@ export default function Results() {
       legend: {
         position: 'bottom',
         labels: {
-          color: '#9ca3af',
-          padding: 20,
+          color: '#94a3b8',
+          padding: 18,
           font: { size: 12 }
         }
       }
     },
-    cutout: '65%'
+    cutout: '68%'
   }
 
   return (
-    <div className="space-y-6">
-      <Link
-        to="/dashboard"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Analyzer
+    <div className="space-y-8">
+      <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white">
+        <ArrowLeft className="h-4 w-4" />
+        Back to analyzer
       </Link>
 
-      <div className={`p-4 rounded-xl border-2 ${getVerdict(result.score, result.label).borderColor} ${getVerdict(result.score, result.label).bgColor}`}>
-        <p className={`text-xl font-bold text-center ${getVerdict(result.score, result.label).color}`}>
-          {getVerdict(result.score, result.label).text}
-        </p>
-        <div className="mt-3">
-          <div className="flex justify-between text-sm mb-1">
-            <span className="text-green-500">Human Written</span>
-            <span className="text-red-500">AI Generated</span>
+      <section className="spotlight-panel">
+        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.08fr_0.92fr]">
+          <div>
+            <div className="section-eyebrow mb-5">
+              <Sparkles className="h-4 w-4" />
+              Analysis verdict
+            </div>
+            <h1 className="text-4xl font-bold text-white md:text-5xl">{verdict.title}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">{verdict.copy}</p>
+
+            <div className={`mt-8 inline-flex rounded-full border px-4 py-2 text-sm font-medium ${verdict.tone}`}>
+              {result.label}
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className="stat-card">
+                <p className="text-sm text-slate-400">AI confidence</p>
+                <p className="mt-2 text-3xl font-semibold text-white">{Math.round(result.score)}%</p>
+              </div>
+              <div className="stat-card">
+                <p className="text-sm text-slate-400">Language</p>
+                <p className="mt-2 text-3xl font-semibold text-white">{analysis.language.toUpperCase()}</p>
+              </div>
+              <div className="stat-card">
+                <p className="text-sm text-slate-400">Processing time</p>
+                <p className="mt-2 text-3xl font-semibold text-white">{analysis.processingTime}ms</p>
+              </div>
+            </div>
           </div>
-          <div className="h-4 bg-gray-800 rounded-full overflow-hidden flex">
-            <div 
-              className="h-full bg-gradient-to-r from-green-500 to-red-500"
-              style={{ width: `${result.score}%` }}
-            />
-          </div>
-          <div className="flex justify-between text-xs text-gray-400 mt-1">
-            <span>0%</span>
-            <span>Score: {Math.round(result.score)}%</span>
-            <span>100%</span>
+
+          <div className="card border border-white/10 bg-slate-950/60">
+            <div className="flex items-center justify-between">
+              <span className="text-sm uppercase tracking-[0.26em] text-slate-500">Confidence meter</span>
+              <span className="text-sm font-medium text-slate-300">{Math.round(result.score)} / 100</span>
+            </div>
+
+            <div className="mt-6 h-5 overflow-hidden rounded-full bg-slate-900">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500"
+                style={{ width: `${result.score}%` }}
+              />
+            </div>
+
+            <div className="mt-3 flex justify-between text-xs uppercase tracking-[0.22em] text-slate-500">
+              <span>Human</span>
+              <span>AI</span>
+            </div>
+
+            <div className="mt-8 rounded-[28px] border border-white/10 bg-white/5 p-5">
+              <div className="h-[18rem]">
+                <Doughnut data={chartData} options={chartOptions} />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="card">
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-bold text-white">Analysis Result</h1>
-              <span className="px-3 py-1 bg-gray-800 rounded-full text-sm text-gray-400">
+      <div className="grid gap-6 xl:grid-cols-[1.45fr_0.85fr]">
+        <div className="space-y-6">
+          <section className="card">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-semibold text-white">Layer breakdown</h2>
+                <p className="mt-2 text-slate-400">Each signal contributes differently to the final authenticity score.</p>
+              </div>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.2em] text-slate-400">
                 {analysis.language.toUpperCase()}
               </span>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="flex flex-col items-center">
-                <div className="relative w-48 h-48">
-                  <Doughnut data={chartData} options={chartOptions} />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-5xl font-bold" style={{ color: getScoreColor(result.score) }}>
-                      {Math.round(result.score)}
-                    </span>
-                    <span className="text-sm text-gray-400">Score</span>
-                  </div>
-                </div>
-                <div className={`mt-4 px-4 py-2 rounded-full text-lg font-semibold ${getLabelColor(result.label)} bg-opacity-10`}
-                     style={{ backgroundColor: `${getScoreColor(result.score)}20` }}>
-                  {result.label}
-                </div>
-              </div>
+            <div className="space-y-4">
+              {breakdownEntries.map((item) => {
+                const Icon = item.icon
 
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-white">Breakdown</h3>
-                {[
-                  { name: 'AST Analysis', value: result.breakdown.ast, icon: Code, color: 'text-neural-purple' },
-                  { name: 'Stylometry', value: result.breakdown.stylometry, icon: Activity, color: 'text-neural-blue' },
-                  { name: 'Perplexity', value: result.breakdown.perplexity, icon: Brain, color: 'text-neural-cyan' },
-                  { name: 'Behavior', value: result.breakdown.behavior, icon: Clock, color: 'text-neural-pink' }
-                ].map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <div key={item.name} className="flex items-center gap-4">
-                      <Icon className={`w-5 h-5 ${item.color}`} />
+                return (
+                  <div key={item.key} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <div className="mb-3 flex items-center gap-3">
+                      <div className={`rounded-2xl border border-white/10 bg-slate-950/60 p-2.5 ${item.color}`}>
+                        <Icon className="h-5 w-5" />
+                      </div>
                       <div className="flex-1">
-                        <div className="flex justify-between text-sm mb-1">
-                          <span className="text-gray-400">{item.name}</span>
-                          <span className="text-white font-medium">{Math.round(item.value)}%</span>
-                        </div>
-                        <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full ${item.color.replace('text-', 'bg-')} rounded-full`}
-                            style={{ width: `${item.value}%` }}
-                          />
+                        <div className="flex items-center justify-between gap-4">
+                          <p className="font-medium text-white">{item.name}</p>
+                          <span className="text-sm font-semibold text-slate-200">{Math.round(item.value)}%</span>
                         </div>
                       </div>
                     </div>
-                  )
-                })}
-              </div>
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-900">
+                      <div className={`h-full rounded-full ${item.bar}`} style={{ width: `${item.value}%` }} />
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-          </div>
+          </section>
 
           {result.details && (
-            <div className="card">
-              <h3 className="text-lg font-semibold text-white mb-4">Detailed Analysis</h3>
-              
-              {result.details.ast_details && (
-                <div className="mb-6 p-4 bg-gray-800/50 rounded-lg">
-                  <h4 className="text-sm font-medium text-neural-purple mb-3">AST Analysis</h4>
-                  <div className="grid grid-cols-3 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Depth</span>
-                      <p className="text-white font-medium">{result.details.ast_details.depth}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Nodes</span>
-                      <p className="text-white font-medium">{result.details.ast_details.node_count}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Branching</span>
-                      <p className="text-white font-medium">{result.details.ast_details.avg_branching.toFixed(2)}</p>
-                    </div>
-                  </div>
-                  {result.details.ast_details.patterns_found?.length > 0 && (
-                    <div className="mt-3">
-                      <span className="text-gray-500 text-sm">Patterns Found:</span>
-                      <div className="flex flex-wrap gap-2 mt-1">
-                        {result.details.ast_details.patterns_found.slice(0, 5).map((pattern, i) => (
-                          <span key={i} className="px-2 py-1 bg-neural-purple/20 text-neural-purple text-xs rounded">
-                            {pattern.substring(0, 30)}...
-                          </span>
-                        ))}
+            <section className="card">
+              <div className="mb-6">
+                <h2 className="text-2xl font-semibold text-white">Detailed evidence</h2>
+                <p className="mt-2 text-slate-400">Low-level measurements that shaped the verdict.</p>
+              </div>
+
+              <div className="space-y-5">
+                {result.details.ast_details && (
+                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                    <h3 className="text-lg font-semibold text-neural-purple">AST analysis</h3>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      <div>
+                        <p className="text-sm text-slate-500">Depth</p>
+                        <p className="mt-1 text-xl font-semibold text-white">{result.details.ast_details.depth}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Nodes</p>
+                        <p className="mt-1 text-xl font-semibold text-white">{result.details.ast_details.node_count}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Average branching</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {result.details.ast_details.avg_branching.toFixed(2)}
+                        </p>
                       </div>
                     </div>
-                  )}
-                </div>
-              )}
 
-              {result.details.stylometry_details && (
-                <div className="mb-6 p-4 bg-gray-800/50 rounded-lg">
-                  <h4 className="text-sm font-medium text-neural-blue mb-3">Stylometry Analysis</h4>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Variable Randomness</span>
-                      <p className="text-white font-medium">{(result.details.stylometry_details.variable_randomness * 100).toFixed(0)}%</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Naming Consistency</span>
-                      <p className="text-white font-medium">{(result.details.stylometry_details.naming_consistency * 100).toFixed(0)}%</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Comment Density</span>
-                      <p className="text-white font-medium">{(result.details.stylometry_details.comment_density * 100).toFixed(0)}%</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Nesting Score</span>
-                      <p className="text-white font-medium">{(result.details.stylometry_details.nesting_score * 100).toFixed(0)}%</p>
+                    {result.details.ast_details.patterns_found?.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-sm text-slate-500">Patterns found</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {result.details.ast_details.patterns_found.slice(0, 5).map((pattern, index) => (
+                            <span
+                              key={`${pattern}-${index}`}
+                              className="rounded-full border border-neural-purple/20 bg-neural-purple/10 px-3 py-1 text-xs text-neural-purple"
+                            >
+                              {pattern.substring(0, 30)}...
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {result.details.stylometry_details && (
+                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                    <h3 className="text-lg font-semibold text-neural-blue">Stylometry</h3>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <p className="text-sm text-slate-500">Variable randomness</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {(result.details.stylometry_details.variable_randomness * 100).toFixed(0)}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Naming consistency</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {(result.details.stylometry_details.naming_consistency * 100).toFixed(0)}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Comment density</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {(result.details.stylometry_details.comment_density * 100).toFixed(0)}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Nesting score</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {(result.details.stylometry_details.nesting_score * 100).toFixed(0)}%
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {result.details.perplexity_details && (
-                <div className="p-4 bg-gray-800/50 rounded-lg">
-                  <h4 className="text-sm font-medium text-neural-cyan mb-3">Perplexity Analysis</h4>
-                  <div className="grid grid-cols-3 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Avg Perplexity</span>
-                      <p className="text-white font-medium">{result.details.perplexity_details.avg_perplexity.toFixed(2)}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Token Count</span>
-                      <p className="text-white font-medium">{result.details.perplexity_details.token_count}</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Smoothness</span>
-                      <p className="text-white font-medium">{(result.details.perplexity_details.smoothness_score * 100).toFixed(0)}%</p>
+                {result.details.perplexity_details && (
+                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                    <h3 className="text-lg font-semibold text-neural-cyan">Perplexity</h3>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      <div>
+                        <p className="text-sm text-slate-500">Average perplexity</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {result.details.perplexity_details.avg_perplexity.toFixed(2)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Token count</p>
+                        <p className="mt-1 text-xl font-semibold text-white">{result.details.perplexity_details.token_count}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-500">Smoothness score</p>
+                        <p className="mt-1 text-xl font-semibold text-white">
+                          {(result.details.perplexity_details.smoothness_score * 100).toFixed(0)}%
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            </section>
           )}
         </div>
 
-        <div className="space-y-6">
-          <div className="card">
-            <h3 className="text-lg font-semibold text-white mb-4">Recommendations</h3>
-            <div className="space-y-3">
-              {result.recommendations?.map((rec, index) => (
-                <div key={index} className="flex items-start gap-3 p-3 bg-gray-800/50 rounded-lg">
-                  <div className="w-6 h-6 rounded-full neural-gradient flex items-center justify-center flex-shrink-0 text-xs font-bold">
+        <aside className="space-y-6">
+          <section className="card">
+            <h2 className="text-xl font-semibold text-white">Recommendations</h2>
+            <div className="mt-5 space-y-3">
+              {result.recommendations?.map((recommendation, index) => (
+                <div key={`${recommendation}-${index}`} className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-neural-purple to-neural-blue text-xs font-semibold text-white">
                     {index + 1}
                   </div>
-                  <p className="text-sm text-gray-300">{rec}</p>
+                  <p className="text-sm leading-6 text-slate-300">{recommendation}</p>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="card">
-            <h3 className="text-lg font-semibold text-white mb-4">Analysis Info</h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Language</span>
-                <span className="text-white">{analysis.language.toUpperCase()}</span>
+          <section className="card">
+            <h2 className="text-xl font-semibold text-white">Analysis info</h2>
+            <div className="mt-5 space-y-4 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-400">Language</span>
+                <span className="font-medium text-white">{analysis.language.toUpperCase()}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Processing Time</span>
-                <span className="text-white">{analysis.processingTime}ms</span>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-400">Processing time</span>
+                <span className="font-medium text-white">{analysis.processingTime}ms</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Analyzed At</span>
-                <span className="text-white">{new Date(analysis.createdAt).toLocaleString()}</span>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-400">Analyzed at</span>
+                <span className="text-right font-medium text-white">{new Date(analysis.createdAt).toLocaleString()}</span>
               </div>
             </div>
-          </div>
+          </section>
 
-          <Link to="/dashboard" className="btn-primary w-full text-center block">
-            Analyze Another
+          <Link to="/dashboard" className="btn-primary w-full py-4 text-center">
+            Analyze another snippet
           </Link>
-        </div>
+        </aside>
       </div>
     </div>
   )
